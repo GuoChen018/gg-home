@@ -6,6 +6,10 @@ export function initHoverPill(
   items: Iterable<HTMLElement>,
   { pressable = false } = {},
 ) {
+  // The nav is persisted across page transitions, so this runs again on the same node.
+  if (container.dataset.hoverPillReady === 'true') return;
+  container.dataset.hoverPillReady = 'true';
+
   const itemList = [...items];
   let current: HTMLElement | null = null;
 

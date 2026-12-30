@@ -646,27 +646,51 @@ html.astro-navigated body > *:not(nav) {
     }
 }
 
-/* Light pages flash during the default root crossfade (plus-lighter), and on
-   mobile the URL bar changes the snapshot height so the page scales after load. */
+/* Opacity-only crossfade. The default transition also scales the snapshot when
+   the two pages (or the mobile URL bar) disagree on height, which reads as a stutter. */
+::view-transition {
+    background-color: var(--color-background-primary);
+}
+
+::view-transition-group(root) {
+    /* Keep the snapshot from scaling to the next page's height. The fade lives on the old/new images. */
+    animation-name: none;
+}
+
 ::view-transition-old(root),
 ::view-transition-new(root) {
     mix-blend-mode: normal;
+    height: 100%;
+    width: 100%;
+    overflow: clip;
+    object-fit: none;
+    object-position: top left;
+    animation-duration: 0.4s;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-@media screen and (max-width: 800px) {
+::view-transition-old(root) {
+    animation-name: vt-fade-out;
+}
+
+::view-transition-new(root) {
+    animation-name: vt-fade-in;
+}
+
+@keyframes vt-fade-out {
+    to { opacity: 0; }
+}
+
+@keyframes vt-fade-in {
+    from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
     ::view-transition-group(root),
     ::view-transition-old(root),
-    ::view-transition-new(root) {
-        animation-duration: 0s;
-        animation-delay: 0s;
-    }
-
-    ::view-transition-old(root),
-    ::view-transition-new(root) {
-        height: 100%;
-        overflow: clip;
-        object-fit: none;
-        object-position: top left;
+    ::view-transition-new(root),
+    body > *:not(nav) {
+        animation-duration: 0.01s;
     }
 } 
 
@@ -1471,6 +1495,7 @@ ul {
 
 .text-banner-img img {
     width: 100%;
+    height: auto;
     object-fit: cover;
     border-radius: var(--border-radius-medium);
     border: 1px solid var(--color-border-light);
@@ -1531,6 +1556,7 @@ ul {
 
 .card-gallery img {
     width: 100%;
+    height: auto;
     border-radius: var(--border-radius-medium);
     border: 1px solid var(--color-border-light);
     margin-bottom: 0.5rem;
@@ -1572,6 +1598,7 @@ ul {
     margin-top: 1rem;
     vertical-align: middle;
     width: 100%;
+    height: auto;
     border-radius: var(--border-radius-medium);
     border: 1px solid var(--color-border-light);
 }
